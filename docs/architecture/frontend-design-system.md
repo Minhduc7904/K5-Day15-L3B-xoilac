@@ -51,6 +51,13 @@ Ví dụ một trường trong biểu mẫu:
 </FormField>
 ```
 
+### Card chuỗi học tập
+
+`StreakCard` trong `frontend/src/features/streak/components/` nhận trạng thái, số ngày liên tiếp, kỷ lục và một tuần theo thứ tự Thứ Hai–Chủ Nhật. Card dùng lại token, linh vật và component nút của Examind.
+
+Bốn trạng thái là bắt đầu, đang duy trì, chưa học hôm nay và đạt cột mốc. Caller quyết định trạng thái dựa trên dữ liệu học tập và cung cấp hành động nếu cần. Bộ mẫu tại `/design-system#streak-cards` dùng dữ liệu minh họa. Khi chạy với mock, đăng nhập bằng tài khoản mẫu trong trang đăng nhập để xem. Nút mẫu hiển thị toast. Đã kiểm tra bố cục ở 360, 768 và 1360 px.
+
+
 ### Hiệu ứng
 
 Dùng thư viện **Motion** (`motion@14.14.0`, import từ `motion/react`) cho hoạt ảnh có trạng thái: xuất hiện khi cuộn, stagger, lơ lửng, accordion, tab, toast, splash. Hoạt ảnh lặp đơn giản dùng CSS qua token `animate-marquee`, `animate-twinkle`, `animate-shimmer` trong `globals.css`.

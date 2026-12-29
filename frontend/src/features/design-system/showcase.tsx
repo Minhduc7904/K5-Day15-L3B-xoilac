@@ -15,6 +15,7 @@ import { Accordion, Progress, Tabs } from '@/components/ui/interactive';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/toast';
+import { StreakShowcase } from './streak-showcase';
 
 const colorTokens = [
   'background', 'surface', 'surface-muted', 'foreground', 'muted-foreground', 'border', 'input',
@@ -63,6 +64,8 @@ export function DesignSystemShowcase() {
               Token màu, thang chữ và component dùng chung. Tài liệu: docs/architecture/frontend-design-system.md.
             </p>
           </header>
+
+          <StreakShowcase />
 
           <Block title="Màu">
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

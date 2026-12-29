@@ -1,0 +1,185 @@
+.card {
+  --streak-surface: var(--color-background);
+  --streak-edge: var(--color-surface);
+  --streak-text: var(--color-foreground);
+  --streak-muted: var(--color-muted-foreground);
+  --streak-tone: var(--color-primary);
+  --streak-highlight: var(--color-accent-strong);
+  --streak-soft: var(--color-primary-subtle);
+  --streak-line: var(--color-border);
+  --streak-panel: color-mix(in srgb, var(--color-background) 78%, transparent);
+  --streak-marker: var(--color-surface-muted);
+  --streak-done: var(--color-primary);
+  --streak-done-ink: var(--color-primary-foreground);
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 1rem;
+  min-height: 22.5rem;
+  height: 100%;
+  padding: clamp(1rem, 2.7vw, 1.55rem);
+  overflow: hidden;
+  color: var(--streak-text);
+  border: 1px solid var(--streak-line);
+  background: linear-gradient(140deg, var(--streak-surface) 20%, var(--streak-edge) 100%);
+}
+
+.active,
+.milestone {
+  --streak-surface: var(--color-primary-hover);
+  --streak-edge: var(--color-primary);
+  --streak-text: var(--color-primary-foreground);
+  --streak-muted: color-mix(in srgb, var(--color-primary-foreground) 86%, var(--color-primary));
+  --streak-tone: var(--color-primary-foreground);
+  --streak-highlight: var(--color-accent-subtle);
+  --streak-soft: color-mix(in srgb, var(--color-primary-foreground) 14%, transparent);
+  --streak-line: color-mix(in srgb, var(--color-primary-foreground) 26%, transparent);
+  --streak-panel: color-mix(in srgb, var(--color-foreground) 28%, transparent);
+  --streak-marker: color-mix(in srgb, var(--color-primary-foreground) 13%, transparent);
+  --streak-done: var(--color-accent-subtle);
+  --streak-done-ink: var(--color-primary-hover);
+}
+
+.atRisk {
+  --streak-edge: var(--color-warning-subtle);
+  --streak-tone: var(--color-warning);
+  --streak-highlight: var(--color-warning);
+  --streak-soft: var(--color-warning-subtle);
+  --streak-done: var(--color-primary);
+}
+
+.milestone {
+  --streak-surface: var(--color-foreground);
+  --streak-edge: var(--color-primary-hover);
+  --streak-highlight: var(--color-warning-subtle);
+  --streak-done: var(--color-warning-subtle);
+  --streak-done-ink: var(--color-foreground);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(5rem, 31%, 10.5rem);
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 9.6rem;
+}
+
+.details { position: relative; z-index: 1; min-width: 0; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.38rem 0.65rem;
+  border-radius: 999px;
+  color: var(--streak-tone);
+  background: var(--streak-soft);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.status svg { flex-shrink: 0; }
+
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.55rem;
+  margin: 0.42rem 0 0.12rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.metric strong {
+  color: var(--streak-highlight);
+  font-size: clamp(2.5rem, 2.1rem + 2.1vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  margin-top: 0.35rem;
+  color: var(--streak-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+.orbit {
+  position: absolute;
+  inset: 7%;
+  z-index: -1;
+  border: 1px solid var(--streak-line);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--streak-highlight) 19%, transparent),
+    transparent 70%
+  );
+}
+.orbit::after {
+  position: absolute;
+  inset: -9%;
+  transform: rotate(-31deg);
+  border: 1px solid var(--streak-line);
+  border-radius: 50%;
+  content: '';
+  scale: 1 0.52;
+}
+
+.sparkle {
+  position: absolute;
+  inset: 7% 7% auto auto;
+  z-index: 1;
+  color: var(--streak-highlight);
+}
+
+.mascot {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(var(--drop-shadow-mascot));
+}
+
+.calendar {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--streak-line);
+  border-radius: 1rem;
+  background: var(--streak-panel);
+}
+.calendarTitle { color: var(--streak-muted); font-size: 0.8125rem; font-weight: 600; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.2rem; }
+.day { display: grid; justify-items: center; gap: 0.32rem; }
+.dayLabel { color: var(--streak-muted); font-size: 0.75rem; font-weight: 500; }
+.day[aria-current="date"] .dayLabel { color: var(--streak-text); font-weight: 700; }
+.marker {
+  display: grid;
+  place-items: center;
+  width: min(100%, 2.2rem);
+  aspect-ratio: 1;
+  border-radius: 0.7rem;
+  background: var(--streak-marker);
+  color: var(--streak-muted);
+}
+.day[aria-current="date"] .marker { outline: 1px solid currentColor; outline-offset: 2px; }
+.completed { background: var(--streak-done); color: var(--streak-done-ink); }
+.day[aria-current="date"] .completed { outline-color: var(--streak-highlight); }
+.pending { background: var(--streak-soft); color: var(--streak-tone); }
+.missed { background: transparent; }
+.dot { width: 0.25rem; height: 0.25rem; border-radius: 50%; background: currentColor; opacity: 0.55; }
+
+.footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+.record { display: grid; gap: 0.05rem; color: var(--streak-muted); font-size: 0.75rem; }
+.record strong { color: var(--streak-text); font-size: 0.875rem; }
