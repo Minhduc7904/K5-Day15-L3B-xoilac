@@ -4,6 +4,9 @@
 | --- | --- |
 | Chạy bản thử và hiểu cấu trúc repo | [README dự án](../README.md) |
 | Nắm phạm vi, luồng AI và tiêu chí nghiệm thu | [Đặc tả dự án](../spec.md) |
+| Xem cơ chế guardrail hiện tại của chat tạo đề ôn | [Hỏi đáp về guardrail](qa/guardrail-hien-tai.md) |
+| Hiểu vai trò của LLM và backend khi tạo đề ôn | [Hỏi đáp về cơ chế tạo đề](qa/co-che-tao-de.md) |
+| Xem metric, ngưỡng đạt và kết quả đánh giá của nhóm | [Hỏi đáp về chuẩn đạt](qa/evaluation-metrics.md) |
 | Hiểu các thành phần và luồng dữ liệu của hệ thống | [Tổng quan hệ thống](architecture/system-overview.md) |
 | Viết tính năng mới trong backend | [Các lớp backend](architecture/backend-layers.md) |
 | Hiểu đăng nhập, phiên và phân quyền; kiểm quyền cho endpoint mới | [Xác thực và phân quyền backend](architecture/backend-auth.md) |
