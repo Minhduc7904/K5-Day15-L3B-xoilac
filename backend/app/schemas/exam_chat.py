@@ -68,6 +68,7 @@ class PreviewOut(BaseModel):
     updated_at: datetime
     offer: dict | None = None
     operation: dict | None = None
+    can_reset: bool = False
 
     @field_serializer("offer")
     def public_offer(self, offer):
@@ -83,8 +84,11 @@ class PreviewUpdate(BaseModel):
     edit: PreviewEdit
 
 
-class ConfirmIn(BaseModel):
+class PreviewVersion(BaseModel):
     version: int = Field(ge=1)
+
+
+class ConfirmIn(PreviewVersion):
     accepted_count: int | None = Field(None, ge=1, le=50)
 
 

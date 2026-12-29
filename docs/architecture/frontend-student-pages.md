@@ -87,7 +87,7 @@ Tổng điểm được quy về thang 10 theo tỉ lệ điểm đạt trên đ
 
 ### Luồng tạo đề với agent
 
-Với `NEXT_PUBLIC_EXAM_CHAT_LIVE=true` và mock tắt, chat, danh sách phiên, Đề của tôi và Xem đề lấy dữ liệu từ backend. Học sinh dán, tải hoặc kéo thả ảnh vào ô nhập, xem thumbnail trước khi gửi và mở lại ảnh trong lịch sử. Học sinh chỉnh ma trận tới 50 câu theo chương con và xác nhận trước khi dựng. Mỗi phiên dùng một đề nháp hiện hành. Xem [hợp đồng API](../api/user-exam-api.md#luồng-chat-thật). Nội dung phía dưới mô tả luồng demo khi tắt cờ.
+Với `NEXT_PUBLIC_EXAM_CHAT_LIVE=true` và mock tắt, chat, danh sách phiên, Đề của tôi và Xem đề lấy dữ liệu từ backend. Học sinh dán, tải hoặc kéo thả ảnh vào ô nhập, xem thumbnail trước khi gửi và mở lại ảnh trong lịch sử. Học sinh chỉnh ma trận tới 50 câu theo chương con và xác nhận trước khi dựng. Nút **Đặt lại đề xuất** khôi phục cấu trúc ban đầu của phiên. Trong trình chỉnh ma trận, **Đặt lại ma trận** khôi phục các ô và thời lượng về lúc mở trình chỉnh. Mỗi phiên dùng một đề nháp hiện hành. Xem [hợp đồng API](../api/user-exam-api.md#luồng-chat-thật). Nội dung phía dưới mô tả luồng demo khi tắt cờ.
 
 1. Học sinh nhắn, có thể kèm tối đa 4 ảnh, mỗi ảnh tối đa 5 MB. Từ dashboard, lối tắt mở `/exams/new?q=…` và tin nhắn được gửi tự động.
 2. `agentApi.run` trả về một async generator. Generator phát các sự kiện `text` (từng đoạn chữ), `proposal` (cấu trúc đề đề xuất) và `built` (đề đã dựng).

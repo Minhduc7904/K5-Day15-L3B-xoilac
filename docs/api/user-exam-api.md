@@ -17,6 +17,7 @@ trên frontend. Giao diện thật dùng tài khoản và hồ sơ #36.
 - `PATCH /exam-chat/sessions/{id}/preview` chấp nhận `edit.rows` gồm `chapter`, `difficulty`, `type`, `count`
   cho đề tự chọn. Bản xem trước có thể kèm `operation` đổi câu hoặc dựng lại bộ câu. Sự kiện SSE
   `preview` mang `null` khi học sinh bỏ bản xem trước chưa dựng.
+- `POST /exam-chat/sessions/{id}/preview/reset` nhận `version` và khôi phục cấu trúc đề xuất ban đầu của phiên. Trường `preview.can_reset` cho biết cấu trúc hiện tại đã khác đề xuất ban đầu. Đặt lại chỉ cập nhật bản xem trước.
 - Xác nhận lần đầu tốn 100 credit khi lưu thành công. Dùng lại `draft_id` cho các lần chỉnh hoặc dựng lại.
   Nếu thiếu câu, phản hồi có `preview.offer` chứa `requested`, `count` và `shortages`, chưa lưu đề hay
   tính phí. Gửi lại phiên bản mới kèm `accepted_count` khi học sinh đồng ý đúng số đã báo.

@@ -48,6 +48,7 @@ type Structure = {
 });
 export interface ServerPreview {
   version: number;
+  can_reset: boolean;
   status: 'PROPOSED' | 'EDITED' | 'CONFIRMED' | 'BUILT';
   structure: Structure;
   offer: { requested: number; count: number; shortages: Shortage[] } | null;
@@ -125,6 +126,9 @@ export const examChatApi = {
   },
   async edit(id: number, version: number, edit: { rows?: StructureRow[]; chapter_codes?: string[]; duration_minutes?: number }) {
     return (await apiClient.patch<ServerPreview>(sessionPath(id) + '/preview', { version, edit })).data;
+  },
+  async reset(id: number, version: number) {
+    return (await apiClient.post<ServerPreview>(sessionPath(id) + '/preview/reset', { version })).data;
   },
   async confirm(id: number, version: number, acceptedCount?: number) {
     return (await apiClient.post<{ preview: ServerPreview; draft: ServerDraft | null; message: string }>(

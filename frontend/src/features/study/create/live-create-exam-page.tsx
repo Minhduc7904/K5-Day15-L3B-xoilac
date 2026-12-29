@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCcw } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { difficultyLabels, typeLabels } from '../fixtures/chapters';
 import { useStudentAccount } from '../profile/student-account-provider';
 import type { StructureRow } from '../types';
 import { addImages, Composer, EXAM_CHAT_IMAGES, type Attachment } from './composer';
+import { sameRows } from './plan';
 
 const field = 'min-w-0 rounded-lg border border-border bg-background px-2 py-2 text-label text-foreground';
 const starter = ['Ôn theo mẫu kỳ thi trong hồ sơ của mình', 'Ra 20 câu nguyên hàm và tích phân'];
@@ -197,14 +199,15 @@ export function LiveCreateExamPage() {
     }
   }, [initializing, params, send]);
 
-  const apply = async (edit?: Parameters<typeof examChatApi.edit>[2]) => {
+  const apply = async (edit?: Parameters<typeof examChatApi.edit>[2] | 'reset') => {
     if (active === null || !preview || locked.current) return;
     locked.current = true;
     setBusy(true);
     setError('');
     try {
       if (edit) {
-        setPreview(await examChatApi.edit(active, preview.version, edit));
+        setPreview(await (edit === 'reset' ? examChatApi.reset(active, preview.version)
+          : examChatApi.edit(active, preview.version, edit)));
         setEditing(false);
       } else {
         const result = await examChatApi.confirm(active, preview.version, preview.offer?.count);
@@ -316,6 +319,10 @@ export function LiveCreateExamPage() {
                     <Button size="sm" variant="secondary" disabled={busy} onClick={() => void send("Phân bổ lại ma trận, giữ các ràng buộc hiện tại")}>Phân bổ lại</Button>
                   </div>
                 </>}
+          {preview.can_reset && !editing && <Button variant="ghost" size="sm" className="justify-self-start"
+            leftIcon={<RotateCcw aria-hidden="true" />} disabled={busy} onClick={() => void apply('reset')}>
+            Đặt lại đề xuất
+          </Button>}
           {preview.offer && <div className="grid gap-1 text-caption" role="status">
             <p className="font-semibold">Kho đáp ứng {preview.offer.count}/{preview.offer.requested} câu</p>
             {preview.offer.shortages.map((shortage, index) => <p key={index}>
@@ -365,6 +372,7 @@ function MatrixEditor({ preview, catalog, busy, onSave, onCancel }: {
   const [rows, setRows] = useState(() => (structure?.rows ?? []).map((row, index) => ({ id: index, ...row })));
   const [minutes, setMinutes] = useState(structure?.duration_minutes ?? 0);
   const counter = useRef(rows.length);
+  const changed = minutes !== (structure?.duration_minutes ?? 0) || !sameRows(rows, structure?.rows ?? []);
   const total = rows.reduce((n, row) => n + row.count, 0);
   const change = (id: number, patch: Partial<StructureRow>) => setRows((list) => list.map((row) => row.id === id ? { ...row, ...patch } : row));
   return <form className="grid gap-2" onSubmit={(event) => {
@@ -392,6 +400,13 @@ function MatrixEditor({ preview, catalog, busy, onSave, onCancel }: {
       const id = counter.current++;
       setRows((list) => [...list, { id, chapter: list[0]?.chapter ?? Object.keys(catalog)[0], type: 'SINGLE_CHOICE', difficulty: 'TH', count: 1 }]);
     }}>Thêm hàng</Button>
+    <Button size="sm" type="button" variant="ghost" leftIcon={<RotateCcw aria-hidden="true" />}
+      disabled={busy || !changed} onClick={() => {
+        const initial = (structure?.rows ?? []).map((row, id) => ({ id, ...row }));
+        setRows(initial);
+        setMinutes(structure?.duration_minutes ?? 0);
+        counter.current = initial.length;
+      }}>Đặt lại ma trận</Button>
     <Button size="sm" type="submit" disabled={busy || total < 1 || total > 50}>Áp dụng ma trận</Button>
     <Button size="sm" type="button" variant="secondary" onClick={onCancel}>Hủy chỉnh</Button>
   </form>;

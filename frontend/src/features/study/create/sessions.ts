@@ -21,6 +21,7 @@ export interface ChatSession {
   updatedAt: string;
   messages: ChatMessage[];
   proposal: StructureProposal | null;
+  originalProposal?: StructureProposal;
   /** Kế hoạch tổng quan học sinh vừa chỉnh nhưng agent chưa phân bổ lại thành ma trận. */
   draft: ExamPlan | null;
   built: boolean;

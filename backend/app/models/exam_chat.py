@@ -86,6 +86,11 @@ class ExamPreview(Base):
     )
 
 
+    @property
+    def can_reset(self) -> bool:
+        return self.original_structure is not None and self.structure != self.original_structure
+
+
 class ExamDraft(Base):
     """Đề nháp đã dựng từ một bản xem trước đã xác nhận. items không chứa đáp án hay lời giải."""
 

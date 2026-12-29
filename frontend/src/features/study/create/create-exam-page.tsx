@@ -16,7 +16,7 @@ import { examDuration } from '../format';
 import type { Exam, StructureProposal } from '../types';
 import { addImages, Composer, type Attachment } from './composer';
 import { MatrixDialog } from './matrix-dialog';
-import { allocate, parentOf, planFromRows, planTotal, type ExamPlan } from './plan';
+import { allocate, parentOf, planFromRows, planTotal, sameRows, type ExamPlan } from './plan';
 import { SessionSidebar } from './session-sidebar';
 import { uid, useChatSessions, type ChatMessage, type ChatSession } from './sessions';
 import { StructurePreview } from './structure-preview';
@@ -56,6 +56,9 @@ export function CreateExamPage() {
   const proposal = active?.proposal ?? null;
   const draft = active?.draft ?? null;
   const built = active?.built ?? false;
+  const original = active?.originalProposal ?? proposal;
+  const canReset = !!(proposal && original && (draft || proposal.title !== original.title
+    || proposal.durationMinutes !== original.durationMinutes || !sameRows(proposal.rows, original.rows)));
 
   const setAttachments = useCallback((updater: (prev: Attachment[]) => Attachment[]) => setAttachmentsState(updater), []);
 
@@ -93,7 +96,10 @@ export function CreateExamPage() {
           if (ev.kind === 'text') {
             edit((m) => ({ ...m, text: m.text + ev.text }));
           } else if (ev.kind === 'proposal') {
-            update(sessionId, (s) => ({ ...s, proposal: ev.proposal, draft: null }));
+            update(sessionId, (s) => ({
+              ...s, proposal: ev.proposal, draft: null,
+              originalProposal: s.originalProposal ?? s.proposal ?? ev.proposal,
+            }));
             edit((m) => ({ ...m, proposal: true }));
             setPanel('open');
           } else {
@@ -139,7 +145,12 @@ export function CreateExamPage() {
   };
   const startNew = () => switchTo(create());
 
-  const setProposal = (next: StructureProposal) => update(activeId, (s) => ({ ...s, proposal: next }));
+  const setProposal = (next: StructureProposal) => update(activeId, (s) => ({
+    ...s, proposal: next, originalProposal: s.originalProposal ?? s.proposal ?? next,
+  }));
+  const resetProposal = () => update(activeId, (s) => ({
+    ...s, proposal: s.originalProposal ?? s.proposal, draft: null,
+  }));
   const setDraft = (plan: ExamPlan) => {
     // Chỉnh về đúng như ma trận hiện tại thì coi như chưa chỉnh.
     const base = proposal ? planFromRows(proposal.rows) : null;
@@ -272,6 +283,7 @@ export function CreateExamPage() {
                   onCreate={() => void send(activeId, 'Xác nhận, tạo đề theo cấu trúc này')}
                   onRebalance={() => draft && void send(activeId, 'Phân bổ lại ma trận theo tổng quan mình vừa chỉnh', [], draft)}
                   onAdvanced={() => setMatrixOpen(true)}
+                  onReset={canReset ? resetProposal : undefined}
                 />
               </FloatingPanel>
             )}
@@ -315,7 +327,9 @@ export function CreateExamPage() {
             parents={matrixParents}
             onClose={() => setMatrixOpen(false)}
             onApply={(rows) => {
-              update(activeId, (s) => (s.proposal ? { ...s, proposal: { ...s.proposal, rows }, draft: null } : s));
+              update(activeId, (s) => s.proposal ? {
+                ...s, proposal: { ...s.proposal, rows }, originalProposal: s.originalProposal ?? s.proposal, draft: null,
+              } : s);
               setMatrixOpen(false);
               toast({ tone: 'success', title: 'Đã áp dụng ma trận', description: `${rows.reduce((s, r) => s + r.count, 0)} câu. Bấm "Tạo đề" khi bạn ưng.` });
             }}

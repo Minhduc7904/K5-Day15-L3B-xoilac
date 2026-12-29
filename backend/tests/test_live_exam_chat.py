@@ -185,6 +185,27 @@ async def test_template_defaults_from_profile_and_rejects_over_fifty(live):
         assert all(item["chapter"] == "12C11" and item["subchapter_codes"] == ["12C11"] for item in result["items"])
 
 
+async def test_reset_preview_restores_initial_structure_without_rebuilding(live):
+    live.return_value = ChatAction(action="chapter", chapters=["12C11"], total=1, difficulty_counts={"TH": 1})
+    async with chat_client(real_auth=True) as client:
+        await login_as(client, "reset@example.com")
+        sid = await new_session(client, None)
+        _, initial, _ = await say(client, sid, "Cho em một câu tính đơn điệu")
+        assert not initial["can_reset"]
+        confirmed = (await confirm(client, sid, initial["version"])).json()
+        path = f"{BASE}/sessions/{sid}/preview"
+        edited = (await client.patch(path, json={
+            "version": confirmed["preview"]["version"], "edit": {"duration_minutes": 30},
+        })).json()
+        assert edited["can_reset"]
+        assert (await client.post(path + "/reset", json={"version": initial["version"]})).status_code == 409
+        result = (await client.post(path + "/reset", json={"version": edited["version"]})).json()
+        assert result["structure"] == initial["structure"] and not result["can_reset"]
+        assert result["version"] > edited["version"]
+        assert (await client.get(f"{BASE}/sessions/{sid}/draft")).json() == confirmed["draft"]
+        assert (await client.get(CREDITS)).json()["balance"] == 400
+
+
 async def test_cancel_does_not_reuse_preview_versions(live):
     chapter = ChatAction(action="chapter", chapters=["12C11"], total=1, difficulty_counts={"TH": 1})
     live.side_effect = [chapter, ChatAction(action="cancel"), chapter]

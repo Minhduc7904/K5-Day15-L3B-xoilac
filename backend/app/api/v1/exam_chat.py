@@ -25,6 +25,7 @@ from app.schemas.exam_chat import (
     MessageOut,
     PreviewOut,
     PreviewUpdate,
+    PreviewVersion,
     SessionCreate,
     SessionOut,
     SessionListItem,
@@ -210,6 +211,22 @@ async def get_preview(session_id: int, usecase: ExamChatUseCaseDep, requester: R
 async def update_preview(session_id: int, body: PreviewUpdate, usecase: ExamChatUseCaseDep, requester: RequesterDep):
     try:
         return await usecase.update_preview(session_id, body.edit, body.version, requester)
+    except SessionNotFound:
+        raise _not_found() from None
+    except PreviewNotFound:
+        raise _not_found(NO_PREVIEW) from None
+    except VersionConflict as e:
+        raise _conflict(e) from e
+    except PreviewRuleError as e:
+        raise _invalid(e) from e
+
+
+@router.post("/sessions/{session_id}/preview/reset", response_model=PreviewOut)
+async def reset_preview(session_id: int, body: PreviewVersion, usecase: ExamChatUseCaseDep, requester: RequesterDep):
+    if not isinstance(usecase, LiveExamChat):
+        raise HTTPException(503, {"code": "EXAM_CHAT_UNAVAILABLE", "message": "Chat tạo đề thật chưa được bật."})
+    try:
+        return await usecase.reset_preview(session_id, body.version, requester)
     except SessionNotFound:
         raise _not_found() from None
     except PreviewNotFound:

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Infinity as InfinityIcon, Lightbulb, Minus, Plus, Sparkles, Table2, Wand2, X } from 'lucide-react';
+import { RotateCcw, ChevronDown, Infinity as InfinityIcon, Lightbulb, Minus, Plus, Sparkles, Table2, Wand2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
@@ -38,10 +38,11 @@ interface Props {
   onCreate: () => void;
   onRebalance: () => void;
   onAdvanced: () => void;
+  onReset?: () => void;
 }
 
 /** Bảng chỉnh nhanh cấu trúc đề: thời gian, số câu mỗi chương cha, số câu mỗi dạng, tỉ lệ độ khó. */
-export function StructurePreview({ proposal, draft, busy, built, onProposalChange, onDraftChange, onCreate, onRebalance, onAdvanced }: Props) {
+export function StructurePreview({ proposal, draft, busy, built, onProposalChange, onDraftChange, onCreate, onRebalance, onAdvanced, onReset }: Props) {
   const plan = draft ?? planFromRows(proposal.rows);
   const total = planTotal(plan);
   const locked = built || busy;
@@ -239,6 +240,10 @@ export function StructurePreview({ proposal, draft, busy, built, onProposalChang
               </motion.p>
             )}
           </AnimatePresence>
+          {onReset && <Button variant="ghost" size="sm" className="justify-self-start"
+            leftIcon={<RotateCcw aria-hidden="true" />} onClick={onReset} disabled={busy}>
+            Đặt lại đề xuất
+          </Button>}
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
             <Button variant="outline" leftIcon={<Table2 aria-hidden="true" />} onClick={onAdvanced} disabled={busy}>
               Nâng cao

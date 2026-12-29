@@ -46,6 +46,7 @@ export function MatrixDialog({ rows, parents, onApply, onClose }: Props) {
   const get = (k: string) => cells.get(k) ?? 0;
   const total = [...cells.values()].reduce((s, n) => s + n, 0);
   const over = total > MAX_QUESTIONS;
+  const changed = cells.size !== initial.size || [...cells].some(([cell, value]) => initial.get(cell) !== value);
   const columns = TYPES.flatMap((t) => DIFFS.map((d) => ({ t, d })));
   const colSum = (t: QuestionType, d: Difficulty) => [...cells].filter(([k]) => k.endsWith(`|${t}|${d}`)).reduce((s, [, n]) => s + n, 0);
   const rowSum = (chapter: string) => [...cells].filter(([k]) => k.startsWith(`${chapter}|`)).reduce((s, [, n]) => s + n, 0);
@@ -200,7 +201,7 @@ export function MatrixDialog({ rows, parents, onApply, onClose }: Props) {
             Ẩn chương con chưa có câu
           </label>
           {over && <p role="alert" className="w-full text-caption font-semibold text-danger sm:w-auto">Tối đa {MAX_QUESTIONS} câu, bạn đang có {total}.</p>}
-          <Button variant="ghost" leftIcon={<RotateCcw aria-hidden="true" />} onClick={() => setCells(initial)}>Đặt lại</Button>
+          <Button variant="ghost" leftIcon={<RotateCcw aria-hidden="true" />} onClick={() => setCells(initial)} disabled={!changed}>Đặt lại ma trận</Button>
           <Button variant="outline" onClick={onClose}>Huỷ</Button>
           <Button onClick={apply} disabled={over || total === 0}>Áp dụng ma trận</Button>
         </footer>

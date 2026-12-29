@@ -69,6 +69,21 @@ class LiveExamChat(ExamChatUseCase):
         await self.db.commit()
         return result.preview
 
+    async def reset_preview(self, session_id, expected_version, requester=None):
+        await self._lock(session_id, requester)
+        preview = await self.get_preview(session_id, requester)
+        if preview.version != expected_version or preview.status == "CANCELLED":
+            raise VersionConflict(preview.version)
+        if preview.can_reset:
+            preview = (await self._restore(session_id, preview)).preview
+        await self.db.commit()
+        return preview
+
+    async def _restore(self, sid, current):
+        original = current.original_structure or current.structure
+        schema = TemplatePreviewStructure if original.get("kind") == "EXAM_TEMPLATE" else PreviewStructure
+        return await self._stage(sid, schema.model_validate(original), current)
+
     async def _edited(self, structure, edit):
         if not isinstance(structure, PreviewStructure):
             if edit.rows is not None or edit.type_counts is not None or edit.duration_minutes is not None:
@@ -289,10 +304,7 @@ class LiveExamChat(ExamChatUseCase):
             structure = await self._edited(structure, self._action_edit(action))
             return await self._stage(sid, structure, current, reason=current.reason)
         if kind == "restore":
-            original = current.original_structure or current.structure
-            restored = (PreviewStructure.model_validate(original) if original.get("kind") != "EXAM_TEMPLATE"
-                        else TemplatePreviewStructure.model_validate(original))
-            return await self._stage(sid, restored, current)
+            return await self._restore(sid, current)
         if kind == "cancel":
             if draft:
                 preview = await self._repo.save_preview(sid, {
